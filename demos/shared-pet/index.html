@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>shared virtual pet · demo</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="icon" href="/portfolio/demos/shared-pet/favicon.ico"/>    <!-- added by tools/shared-pet-demo/build.sh: behave like a phone app inside the portfolio's phone mockup -->
+    <style>
+      /* no text selection or native image dragging: both cancel the drag-to-feed gesture on web */
+      body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+      input, textarea { -webkit-user-select: text; user-select: text; }
+      img { -webkit-user-drag: none; }
+      /* let the fish be dragged with a finger instead of scrolling the page */
+      [aria-label="Fish in the bowl"] { touch-action: none; }
+    </style>
+    <script>
+      document.addEventListener("dragstart", function (e) { e.preventDefault(); }, true);
+      // popups focus themselves when they open; don't let that scroll the portfolio page around the phone
+      (function () {
+        var focus = HTMLElement.prototype.focus;
+        HTMLElement.prototype.focus = function (options) {
+          return focus.call(this, Object.assign({ preventScroll: true }, options));
+        };
+      })();
+    </script>
+</head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/portfolio/demos/shared-pet/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer></script><script src="/portfolio/demos/shared-pet/_expo/static/js/web/__common-0366fcb9f1d18ae8e9a48f13325bc25f.js" defer></script><script src="/portfolio/demos/shared-pet/_expo/static/js/web/entry-76bcd6432f9890fa12842ae943d55b19.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="66" height="66" viewBox="0 0 66 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Component 8">
+<g id="Ellipse 12">
+<path d="M66 33C66 51.2254 51.2254 66 33 66C14.7746 66 0 51.2254 0 33C0 14.7746 14.7746 0 33 0C51.2254 0 66 14.7746 66 33Z" fill="#F2F8FF"/>
+<mask id="stroke0_0_41" fill="white">
+<path d="M66 33C66 51.2254 51.2254 66 33 66C14.7746 66 0 51.2254 0 33C0 14.7746 14.7746 0 33 0C51.2254 0 66 14.7746 66 33Z"/>
+</mask>
+<path d="M66 33C66 51.2254 51.2254 66 33 66C14.7746 66 0 51.2254 0 33C0 14.7746 14.7746 0 33 0C51.2254 0 66 14.7746 66 33Z" stroke-width="4" stroke="#BEDCFE" mask="url(#stroke0_0_41)"/>
+</g>
+<path id="Vector" d="M21 32.7333H32.7333M32.7333 32.7333H44.4667M32.7333 32.7333V44.4667M32.7333 32.7333V21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E6BAD"/>
+</g>
+</svg>

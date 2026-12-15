@@ -17,15 +17,119 @@
 //   emoji          little icon on the card when there's no cover
 //   meta           { any label: "value" } shown as a little info grid, in the order you write them
 //   figma          a figma prototype link (figma.com/proto/...), embedded in the window ("" to hide)
+//   demo           optional: a working web build shown inside a phone mockup you can tap, scroll and drag
+//                  { src: "demos/<id>/",              the built app (see tools/shared-pet-demo/build.sh)
+//                    title, intro, note,              iframe title, text above and below the task list
+//                    storagePrefix: "...",            localStorage prefix the app uses ("restart demo" clears it)
+//                    tasks: [{ text, done }] }        little to-do list that ticks itself off. done can be
+//                                                     { key: "name" } or { key: ["a", "b"] } (a saved value is set),
+//                                                     { key, field } (a field of a saved object is set) or
+//                                                     { text: "..." } (that text is on the phone screen)
 //   links          [{ label, url }] extra buttons (figma, github, video, etc.)
-//   sections       [{ heading, body, images: [{ src, caption }] }] the case study
+//   sections       [{ heading, body, images: [{ src, caption }], stack }] the case study
 //                  body can include simple html (<b>, <a>, <br>, <ul><li>)
+//                  stack: true shows the images one under another (good for wide images)
 //   gallery        ["img/...", { src: "img/...", caption: "..." }] extra images at the end
 //
 // images live in img/projects/<project-id>/ (export ~1600px wide as .webp with squoosh.app)
 
 window.PORTFOLIO = {
   projects: [
+    {
+      id: "shared-pet",
+      title: "shared virtual pet",
+      file: "shared-pet.app",
+      summary: "a wellbeing app where a small group of friends look after one virtual pet by logging meals and workouts. i took it from figma drafts through two rounds of usability testing to a working react native app, which you can try below.",
+      status: "completed",
+      cover: "img/projects/shared-pet/cover.webp",
+      color: "#DFEEFF",
+      emoji: "🐱",
+      meta: {
+        role: "ui/ux designer & developer",
+        context: "COMP4511 · ui design & construction",
+        team: "solo project",
+        tools: "figma, procreate, react native, expo",
+      },
+      figma: "", // paste the hi-fi figma prototype link here to embed it
+      demo: {
+        src: "demos/shared-pet/",
+        title: "shared virtual pet beta app, running in the browser",
+        intro: "this is the real react native beta, running in your browser. tap, scroll and drag like you would on a phone.",
+        storagePrefix: "beta-demo:",
+        tasks: [
+          { text: "name your group, then tap play!", done: { key: "groupName" } },
+          { text: "adopt the cat and give it a name", done: { key: "petName" } },
+          { text: "tap + and log a meal or workout", done: { key: "activityLog", field: "entries" } },
+          { text: "tap use food, then drag the fish onto your pet", done: { key: "activityLog", field: "fishEaten" } },
+          { text: "nudge a friend who hasn't fed it yet", done: { text: "You nudged" } },
+          { text: "flip a setting in your profile", done: { key: ["awayMode", "reminders", "muteNudges"] } },
+        ],
+        note: "there's no backend, so friends, chat and the live feed are placeholders. your progress saves in this browser.",
+      },
+      links: [],
+      sections: [
+        {
+          heading: "the problem",
+          body: "people want to eat well and stay active, but habits slip when life gets busy. in my pre-test survey of 10 people, habit consistency during busy periods averaged 2.4/5, and the top reasons for dropping health apps were being too busy and logging being tedious (4 of 10 each). our group research also found people disliked public feeds and leaderboards.",
+        },
+        {
+          heading: "the idea",
+          body: "a private group of up to four friends adopts one virtual pet together. logging a meal or workout (no calorie counting) earns a fish, which you drag onto the pet to feed it. a full bowl keeps the group streak going, and you can nudge friends who haven't fed it yet. the pet never dies, it just gets very sad if it's left alone :(",
+        },
+        {
+          heading: "mapping it out in figma",
+          stack: true,
+          body: "i started with an information architecture diagram and user flows for the core journeys. my tutor said the first drafts were too linear, so i split and simplified them before drawing any screens.",
+          images: [
+            { src: "img/projects/shared-pet/ia-diagram.webp", caption: "information architecture" },
+            { src: "img/projects/shared-pet/user-flows.webp", caption: "user flows: the daily log-and-feed loop (top) and nudging a group member (bottom)" },
+          ],
+        },
+        {
+          heading: "paper prototype",
+          body: "i drew 10 lo-fi screens on procreate iphone templates, in the same order as the user flow. food and exercise started as separate screens, but i merged them into one so logging stays quick.<br><br>with 5 testers, the home page caused 8 of the 11 errors and only 3 of 5 could explain it. the five icon-only buttons were read in different ways (two people thought the smiley and the house went to the same place), and identical avatars meant nobody could tell who had fed the pet.",
+          images: [{ src: "img/projects/shared-pet/paper-prototypes.webp", caption: "lo-fi screens drawn in procreate" }],
+        },
+        {
+          heading: "hi-fi prototype in figma",
+          body: "for the hi-fi i chose a soft blue and green palette and drew the pet, bowl and fish in procreate. the cat's face changes as it's fed. fixes from the lo-fi round:<ul><li>the nav bar went from five buttons to three, with one \"+\" for logging</li><li>pet status bars and a mood face in the pet room</li><li>each friend got their own colour, with a dot showing who had fed</li><li>the \"+1 food earned\" popup now links straight to the pet room</li><li>a wardrobe icon replaced the hamburger menu for decorations</li></ul>",
+          images: [
+            { src: "img/projects/shared-pet/procreate-assets.webp", caption: "pet, bowl and fish drawn in procreate" },
+            { src: "img/projects/shared-pet/figma-canvas.webp", caption: "hi-fi frames in figma" },
+          ],
+        },
+        {
+          heading: "testing the hi-fi",
+          body: "8 testers ran 7 tasks and completed all 56. on the 4 tasks shared with the lo-fi round, errors per tester dropped from 2.2 to 0.75 and completion went from 80% to 100%. what still tripped people up: icon-only buttons, coloured dots that looked like online status, a drag hint they couldn't close, and no first-time guidance.",
+        },
+        {
+          heading: "how the drafts changed",
+          stack: true,
+          body: "each round of testing fed into the next draft. here are a few screens going from paper to figma to the coded beta.",
+          images: [
+            { src: "img/projects/shared-pet/home-evolution.webp", caption: "home: paper → hi-fi → beta. the egg became the cat, and the live feed got timestamps" },
+            { src: "img/projects/shared-pet/nav-evolution.webp", caption: "nav bar: five icon-only buttons → three, with + to log → the pet home became a house with a heart" },
+            { src: "img/projects/shared-pet/group-evolution.webp", caption: "fed status: identical avatars → colours with green and yellow dots, which testers read as online status → a tick for fed and a ! for not fed, so it doesn't rely on colour" },
+            { src: "img/projects/shared-pet/petroom-evolution.webp", caption: "pet room: hi-fi → beta. the cat looks surprised while a fish hovers over it, and the bars fill from red to green" },
+            { src: "img/projects/shared-pet/popup-contrast.webp", caption: "green text on pale blue failed contrast checks, so it was darkened to meet wcag aa" },
+          ],
+        },
+        {
+          heading: "building the beta",
+          stack: true,
+          body: "i built the beta in react native with expo and expo router. the pet room was the hardest part: drag-to-feed uses PanResponder, and the bowl, mood and status bars are all worked out from the saved log so they never get out of sync. logs, the streak and a daily reset are stored on the device with expo-sqlite, and voiceover users, who can't drag, can double tap to feed instead.<br><br>after speed demos with four classmates, i added:<ul><li>one-time tutorial popups from kiki the bunny</li><li>ticks and alerts for fed status</li><li>a closable feeding hint and a \"fish in bowl\" label</li><li>timestamps on the live feed</li><li>bigger touch targets and wcag aa text contrast</li></ul>",
+          images: [
+            { src: "img/projects/shared-pet/tutorial-popups.webp", caption: "onboarding popups from kiki, the app's mascot" },
+            { src: "img/projects/shared-pet/beta-screens.webp", caption: "the finished beta: onboarding, logging, nudging and settings" },
+          ],
+        },
+        {
+          heading: "reflection",
+          body: "testing a mobile design on a laptop hid layout and touch problems that people noticed straight away on a phone, so next time i'll test prototypes on a phone from the start. since 5 of 7 testers said the feature set was enough, i spent the beta polishing the core log-and-feed loop instead of adding more.",
+        },
+      ],
+      gallery: [],
+    },
     {
       id: "student-hub",
       title: "integrated student hub",

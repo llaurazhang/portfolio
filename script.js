@@ -221,11 +221,11 @@ function statusClass(status) {
 }
 
 // an image (or a list of images) with optional captions; click opens full size
-function figuresHTML(items, fallbackAlt) {
+function figuresHTML(items, fallbackAlt, stack) {
   const list = (Array.isArray(items) ? items : [items]).filter(Boolean)
     .map((it) => (typeof it === 'string' ? { src: it } : it));
   if (!list.length) return '';
-  return `<div class="figures ${list.length > 1 ? 'multi' : ''}">` + list.map((it) => `
+  return `<div class="figures ${list.length > 1 && !stack ? 'multi' : ''}">` + list.map((it) => `
     <figure>
       <a href="${esc(it.src)}" target="_blank" rel="noopener" aria-label="open image full size">
         <img src="${esc(it.src)}" alt="${esc(it.alt || it.caption || fallbackAlt || '')}" loading="lazy">
@@ -306,12 +306,13 @@ function renderFolder(win) {
       <p class="summary">${esc(project.summary)}</p>
       ${project.status ? `<div class="tags"><span class="status-pill ${statusClass(project.status)}">${esc(project.status)}</span></div>` : ''}
       ${metaHTML ? `<dl class="meta">${metaHTML}</dl>` : ''}
-      ${project.figma ? `<div class="figma-embed"><iframe src="${esc(figmaEmbedUrl(project.figma))}" allowfullscreen loading="lazy" title="${esc(project.title)} figma prototype"></iframe></div>` : ''}
+      ${project.demo ? demoHTML(project) : ''}
+      ${project.figma ?`<div class="figma-embed"><iframe src="${esc(figmaEmbedUrl(project.figma))}" allowfullscreen loading="lazy" title="${esc(project.title)} figma prototype"></iframe></div>` : ''}
       ${(project.sections || []).map((s) => `
         <section class="case-section">
           <h3>${esc(s.heading)}</h3>
           <div class="body">${s.body || ''}</div>
-          ${figuresHTML(s.images || (s.image ? [{ src: s.image, caption: s.caption }] : []), s.heading)}
+          ${figuresHTML(s.images || (s.image ? [{ src: s.image, caption: s.caption }] : []), s.heading, s.stack)}
         </section>`).join('')}
       ${(project.gallery || []).length ? `<section class="case-section gallery"><h3>gallery</h3>${figuresHTML(project.gallery, project.title)}</section>` : ''}
       ${(project.links || []).length ? `<div class="case-links">${project.links.map((l) => `<a class="pill-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
@@ -323,6 +324,146 @@ function renderFolder(win) {
   content.scrollTop = 0;
   crumb.querySelector('[data-crumb]').addEventListener('click', () => { st.open = null; renderFolder(win); });
   content.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { st.open = b.dataset.go; renderFolder(win); }));
+  if (project.demo) {
+    setupDemo(content.querySelector('.demo'), project);
+    fitWindowToDemo(win);
+  }
+}
+
+/* ==========================================================
+   phone demos: a real web build of an app inside a phone mockup
+   ========================================================== */
+// the app renders at real iphone size (points) and gets scaled down to fit the mockup
+const PHONE = { width: 393, height: 852, status: 54, home: 34 };
+const APP_HEIGHT = PHONE.height - PHONE.status - PHONE.home;
+const demoDone = {}; // project id -> finished task numbers (kept until "restart demo")
+
+const STATUS_ICONS = `
+  <svg viewBox="0 0 18 12" class="sig"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg viewBox="0 0 16 12" class="wifi"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.3-1.3A10.4 10.4 0 0 0 8 .5 10.4 10.4 0 0 0 .7 3.4L2 4.7a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3L12.7 6A6.7 6.7 0 0 0 8 4.1 6.7 6.7 0 0 0 3.3 6l1.3 1.2c.9-.8 2.1-1.3 3.4-1.3Zm0 3.5c-.5 0-1 .2-1.3.5L8 11.2l1.3-1.3c-.3-.3-.8-.5-1.3-.5Z"/></svg>
+  <svg viewBox="0 0 27 12" class="batt"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="1.8"/><path d="M24 4v4c.8-.3 1.4-1 1.4-2S24.8 4.3 24 4Z" opacity=".4"/></svg>`;
+
+function demoHTML(p) {
+  const d = p.demo;
+  const tasks = (d.tasks || []).map((t, i) =>
+    `<li data-task="${i}"><span class="tick" aria-hidden="true"></span><span>${esc(t.text)}</span></li>`).join('');
+  return `
+    <section class="demo" style="--demo-bg:${esc(p.color || '#eaf2fc')}" aria-label="interactive demo">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-bar phone-status" aria-hidden="true">
+            <span class="phone-time">9:41</span>
+            <span class="phone-island"></span>
+            <span class="phone-icons">${STATUS_ICONS}</span>
+          </div>
+          <div class="phone-viewport">
+            <iframe src="${esc(d.src)}" title="${esc(d.title || p.title + ' demo')}" loading="lazy"></iframe>
+          </div>
+          <div class="phone-bar phone-home" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+      <div class="demo-side">
+        <h3>try it yourself</h3>
+        ${d.intro ? `<p class="demo-intro">${esc(d.intro)}</p>` : ''}
+        ${tasks ? `<ol class="demo-tasks">${tasks}</ol><p class="demo-progress" aria-live="polite"></p>` : ''}
+        <button class="demo-restart">↺ restart demo</button>
+        ${d.note ? `<p class="demo-note">${esc(d.note)}</p>` : ''}
+      </div>
+    </section>`;
+}
+
+// the colour(s) behind a point in the app, top layer first, so the fake status bar
+// and home indicator blend in (including when a popup dims the screen)
+function backdropAt(doc, x, y) {
+  const layers = [];
+  for (const node of doc.elementsFromPoint(x, y)) {
+    const c = doc.defaultView.getComputedStyle(node).backgroundColor;
+    const m = /rgba?\(([^)]+)\)/.exec(c);
+    if (!m) continue;
+    const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+    const alpha = parts.length > 3 ? parseFloat(parts[3]) : 1;
+    if (!alpha) continue;
+    layers.push(c);
+    if (alpha >= 1) break;
+  }
+  if (!layers.length) return '';
+  return layers.slice(0, -1).map((c) => `linear-gradient(${c}, ${c})`).concat(layers[layers.length - 1]).join(', ');
+}
+
+function setupDemo(el, p) {
+  const d = p.demo;
+  const iframe = el.querySelector('iframe');
+  const viewport = el.querySelector('.phone-viewport');
+  const bars = { top: el.querySelector('.phone-status'), bottom: el.querySelector('.phone-home') };
+  const items = [...el.querySelectorAll('[data-task]')];
+  const progress = el.querySelector('.demo-progress');
+  const done = demoDone[p.id] || (demoDone[p.id] = new Set());
+  const prefix = d.storagePrefix || '';
+
+  iframe.style.width = PHONE.width + 'px';
+  iframe.style.height = APP_HEIGHT + 'px';
+  const fit = () => { iframe.style.transform = `scale(${viewport.clientWidth / PHONE.width})`; };
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(viewport);
+
+  const read = (key) => {
+    try { const v = localStorage.getItem(prefix + key); return v == null ? null : JSON.parse(v); } catch (e) { return null; }
+  };
+  const isSet = (v) => !!v && (typeof v !== 'object' || Object.keys(v).length > 0);
+  const passes = (rule, doc) => {
+    if (!rule) return false;
+    if (rule.text) return !!(doc && doc.body && doc.body.innerText.includes(rule.text));
+    return [].concat(rule.key || []).some((k) => {
+      const v = read(k);
+      return isSet(rule.field ? v && v[rule.field] : v);
+    });
+  };
+
+  const showTasks = () => {
+    items.forEach((li, i) => li.classList.toggle('done', done.has(i)));
+    if (!progress) return;
+    progress.textContent = done.size === items.length
+      ? 'all done! thanks for playing ( ˶ˆᗜˆ˵ )'
+      : `${done.size} of ${items.length} done`;
+  };
+
+  const tick = () => {
+    if (!el.isConnected) { clearInterval(timer); return; }
+    let doc = null;
+    try { doc = iframe.contentDocument; } catch (e) { /* different origin: skip the extras */ }
+    (d.tasks || []).forEach((t, i) => { if (!done.has(i) && passes(t.done, doc)) done.add(i); });
+    showTasks();
+    if (doc && doc.body && doc.elementsFromPoint) {
+      bars.top.style.background = backdropAt(doc, 8, 1);
+      bars.bottom.style.background = backdropAt(doc, 8, APP_HEIGHT - 1);
+    }
+  };
+  const timer = setInterval(tick, 400);
+  tick();
+
+  el.querySelector('.demo-restart').addEventListener('click', () => {
+    if (prefix) {
+      try {
+        Object.keys(localStorage).filter((k) => k.startsWith(prefix)).forEach((k) => localStorage.removeItem(k));
+      } catch (e) {}
+    }
+    done.clear();
+    showTasks();
+    // always load the start page: the app's inner routes aren't real files on github pages
+    iframe.src = d.src;
+  });
+}
+
+// give the phone room: grow the folder window (never shrink it) when a demo opens
+function fitWindowToDemo(win) {
+  if (isMobile() || win.classList.contains('maximized')) return;
+  const w = Math.min(window.innerWidth - 24, 880);
+  const h = Math.min(window.innerHeight - 40, 860);
+  if (win.offsetWidth < w) win.style.width = w + 'px';
+  if (win.offsetHeight < h) win.style.height = h + 'px';
+  const r = win.getBoundingClientRect();
+  if (r.right > window.innerWidth - 12) win.style.left = Math.max(12, window.innerWidth - r.width - 12) + 'px';
+  if (r.bottom > window.innerHeight - 12) win.style.top = Math.max(12, window.innerHeight - r.height - 12) + 'px';
 }
 
 document.querySelectorAll('.finder').forEach((win) => {

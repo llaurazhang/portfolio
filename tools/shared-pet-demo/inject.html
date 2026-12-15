@@ -1,0 +1,19 @@
+    <!-- added by tools/shared-pet-demo/build.sh: behave like a phone app inside the portfolio's phone mockup -->
+    <style>
+      /* no text selection or native image dragging: both cancel the drag-to-feed gesture on web */
+      body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+      input, textarea { -webkit-user-select: text; user-select: text; }
+      img { -webkit-user-drag: none; }
+      /* let the fish be dragged with a finger instead of scrolling the page */
+      [aria-label="Fish in the bowl"] { touch-action: none; }
+    </style>
+    <script>
+      document.addEventListener("dragstart", function (e) { e.preventDefault(); }, true);
+      // popups focus themselves when they open; don't let that scroll the portfolio page around the phone
+      (function () {
+        var focus = HTMLElement.prototype.focus;
+        HTMLElement.prototype.focus = function (options) {
+          return focus.call(this, Object.assign({ preventScroll: true }, options));
+        };
+      })();
+    </script>
