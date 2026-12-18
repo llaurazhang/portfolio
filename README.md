@@ -1,5 +1,5 @@
 # llaurazhang.github.io
-laura's ux design portfolio — a little mac-os style desktop with animal crossing music, day/night mode and mochi the pixel pet.
+laura's ux design portfolio: a mac-os style desktop website with animal crossing music, day/night mode and mochi the pixel pet inspired by tamagotchi.
 
 ## adding your work
 everything in the **projects** and **hardware** folders comes from [`projects.js`](projects.js).
